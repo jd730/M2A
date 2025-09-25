@@ -8,14 +8,14 @@
   <h1>Learn Globally, Speak Locally:<br>Bridging the Gaps in Multilingual Reasoning</h1>
 </div>
 
-**TL;DR:** We introduce GeoFact-X and BRIDGE to evaluate and improve multilingual reasoning in LLMs by aligning internal reasoning with the input language using language-consistency rewards.
+**TL;DR:** We introduce M2A and GeoFact-X to evaluate and improve multilingual reasoning in LLMs by aligning internal reasoning with the input language using language-consistency rewards.
 
 
 ## Repository Structure
 
 - `eval/`: Evaluation tools for mathematical reasoning
 - `dataset/`: GeoFact-X dataset
-- `factual_evaluation/`: Factual reasoning evaluation scripts (GeoFact-X and X-FaKT)
+- `factual_evaluation/`: Factual reasoning evaluation scripts (GeoFact-X)
 - `data/`: Synthetic data generation scripts
 - `scripts/`: Shell scripts for training and evaluation
 - `train/`: Python training scripts
@@ -53,7 +53,6 @@ weight_decay=1e-4
 micro_batch_size=1
 gradient_accumulation_steps=1
 push_to_hub=false
-grpo_sample_ratio=0.01
 
 srun accelerate launch \
   --config_file deepspeed_zero3.yaml \
@@ -63,35 +62,18 @@ srun accelerate launch \
   --machine_rank $NODE_RANK \
   --main_process_port $MASTER_PORT \
   --rdzv_backend c10d \
-  train/bridge.py \
-    --grpo_sample_ratio=${grpo_sample_ratio} --use_grpo \
+  train/math_m2a.py \
     --block_size=20000 \
-    --train_file_path="simplescaling/s1K-1.1_tokenized" \
-    --per_device_train_batch_size=${micro_batch_size} \
-    --per_device_eval_batch_size=${micro_batch_size} \
-    --gradient_accumulation_steps=${gradient_accumulation_steps} \
-    --num_train_epochs=${epochs} \
+    --train_file_path="simplescaling/s1K-1.1_tokenized" --per_device_train_batch_size=${micro_batch_size} --per_device_eval_batch_size=${micro_batch_size} --gradient_accumulation_steps=${gradient_accumulation_steps} --num_train_epochs=${epochs} \
     --model_name=${base_model} \
-    --bf16=True \
-    --eval_strategy="no" \
-    --logging_steps=1 \
-    --save_strategy="no" \
-    --lr_scheduler_type="cosine" \
-    --learning_rate=${lr} \
-    --weight_decay=${weight_decay} \
-    --adam_beta1=0.9 --adam_beta2=0.95 \
-    --output_dir="ckpts/bridge_${model_size}b-${grpo_sample_ratio}-ep${epochs}-${uid}" \
-    --push_to_hub=${push_to_hub} \
-    --save_only_model=True \
-    --use-liger-kernel \
-    --gradient_checkpointing=True
+    --bf16=True --eval_strategy="no" --logging_steps=1 --save_strategy="no" --lr_scheduler_type="cosine" --learning_rate=${lr} --weight_decay=${weight_decay} --adam_beta1=0.9 --adam_beta2=0.95 \
+    --output_dir="ckpts/M2A-${model_size}b-ep${epochs}-${uid}" --push_to_hub=${push_to_hub} --save_only_model=True --use-liger-kernel  --gradient_checkpointing=True --use_grpo --grpo_loss_coeff=0.01 --sentence_level='mean+randomNegCos' --metric='randomNegCos' --mt5_max_len=15000
 ```
 
 # Evaluation 
 ## Factual Reasoning
 Update model paths in the scripts as needed:
 ```
-sh scripts/eval_xfakt.sh
 sh scripts/eval_geofact-x.sh
 ```
 
@@ -110,10 +92,10 @@ All our evaluation result files are at: https://hf.co/datasets/simplescaling/res
 To run REBASE: commands are in `eval/rebase/run.sh`
 
 
-## MGSM and MMLU-ProX Math for fast evaluation
+## MGSM for fast evaluation
 
 ```bash
-tasks='mgsm_native_cot_bn,mgsm_native_cot_de,mgsm_native_cot_es,mgsm_native_cot_fr,mgsm_native_cot_ru,mgsm_native_cot_sw,mgsm_native_cot_te,mgsm_native_cot_th,mgsm_native_cot_zh,mgsm_native_cot_en,mgsm_native_cot_ja,mmlu_prox_ar_math,mmlu_prox_bn_math,mmlu_prox_de_math,mmlu_prox_es_math,mmlu_prox_fr_math,mmlu_prox_en_math,mmlu_prox_hi_math,mmlu_prox_ja_math,mmlu_prox_ko_math,mmlu_prox_pt_math,mmlu_prox_sw_math,mmlu_prox_th_math,mmlu_prox_zh_math'
+tasks='mgsm_native_cot_bn,mgsm_native_cot_de,mgsm_native_cot_es,mgsm_native_cot_fr,mgsm_native_cot_ru,mgsm_native_cot_sw,mgsm_native_cot_te,mgsm_native_cot_th,mgsm_native_cot_zh,mgsm_native_cot_en,mgsm_native_cot_ja'
 lm_eval --model vllm --model_args pretrained=${model_name},dtype=auto,tensor_parallel_size=${num_gpu},gpu_memory_utilization=0.90,max_model_len=20000 --tasks $tasks --batch_size auto --apply_chat_template --output_path ${output_dir} --log_samples --gen_kwargs "max_gen_toks=20000"
 ```
 

@@ -136,7 +136,7 @@ def tokenize_prompt(dataset, tokenizer):
 class TrainingConfig:
     model_name: str = field(default="Qwen/Qwen2.5-7B-Instruct")
     block_size: int = field(default=32768)
-    wandb_project: Optional[str] = field(default="LGSL")
+    wandb_project: Optional[str] = field(default="M2A")
     train_file_path: Optional[str] = field(default='simplescaling/s1K_tokenized')
     dagger: bool = field(default=False)
 
@@ -145,6 +145,9 @@ class TrainingConfig:
 
 
 def train():
+    rank = os.environ.get('RANK', 0)
+    device =  f'cuda:{rank}' if torch.cuda.is_available() else 'cpu'
+
     # parsing input
     parser = transformers.HfArgumentParser((TrainingConfig, trl.GRPOConfig))
     config, args = parser.parse_args_into_dataclasses()
@@ -153,7 +156,6 @@ def train():
     except:
         num_nodes = 1
     print(num_nodes)
-
 
     log_config = {**asdict(config), **asdict(args)}
     logging.info(f"Training config: {log_config}")
@@ -222,7 +224,7 @@ def train():
         train_dataset=dataset['train'],
         eval_dataset=dataset['test'] if 'test' in dataset else dataset['train'],
         args=args,
-        reward_funcs=get_reward_funcs(),
+        reward_funcs=get_reward_funcs()
     )
     trainer.train()
 

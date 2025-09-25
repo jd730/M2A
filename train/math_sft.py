@@ -18,9 +18,9 @@ import trl
 
 @dataclass
 class TrainingConfig:
-    model_name: str = field(default="Qwen/Qwen2.5-32B-Instruct")
+    model_name: str = field(default="Qwen/Qwen2.5-7B-Instruct")
     block_size: int = field(default=32768)
-    wandb_project: Optional[str] = field(default="LGSL")
+    wandb_project: Optional[str] = field(default="M2A")
     train_file_path: Optional[str] = field(default='simplescaling/s1K_tokenized')
 
     def __post_init__(self):
@@ -83,7 +83,7 @@ def train():
     )
     args.dataset_text_field = 'text'
     args.max_seq_length = config.block_size
-    args.max_length = config.block_size
+    args.max_length = config.block_size # max_seq_length is substituted to max_length in trl newer version 
 
 
     trainer = trl.SFTTrainer(

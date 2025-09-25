@@ -233,6 +233,8 @@ def save_results(results, output_file):
 
 def main():
     args = parse_args()
+
+    os.makedirs(os.path.dirname(args.output_file), exist_ok=True)
     
     # Determine whether to use vLLM (default now) or fallback to old method
     if not args.use_vllm:

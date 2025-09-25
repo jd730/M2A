@@ -1,4 +1,4 @@
-import logging
+7port logging
 import os
 from dataclasses import dataclass
 from datetime import datetime
@@ -16,6 +16,7 @@ import numpy as np
 from typing import List, Optional, Tuple, Any
 from reward_functions import correctness_reward_func_factual, correctness_reward_func_factual_fuzzy, language_matching_reward_func_advanced, format_reward_func_factual
 
+os.environ['WANDB_PROJECT'] = 'GeoFact-X'
 ########################
 # Custom dataclasses
 ########################
@@ -23,6 +24,7 @@ from reward_functions import correctness_reward_func_factual, correctness_reward
 class ScriptArguments:
     dataset_id_or_path: str = None
     tokenizer_name_or_path: str = None
+    train_file_path: str = 'dataset/geofact_x_train.jsonl'
 
 
 ########################
@@ -81,7 +83,7 @@ def get_checkpoint(training_args: GRPOConfig):
 
 def prepare_hf_factual_dataset(
     tokenizer: Any,
-    dataset_name: str = "data/geofakt_x_train_grpo.jsonl",
+    dataset_name: str = "dataset/geofact_x_train.jsonl",
     languages: Optional[List[str]] = None,
     sample_per_language: Optional[int] = None,
     test_size: float = 0.1,
@@ -268,7 +270,7 @@ def grpo_function(
     # Load datasets
     ###############
     train_dataset, test_dataset = prepare_hf_factual_dataset(
-            dataset_name="data/geofakt_x_train_grpo.jsonl",
+            dataset_name=script_args.train_file_path,
             tokenizer=tokenizer,
             test_size=0.1,
             seed=42
@@ -309,6 +311,7 @@ def grpo_function(
         beta=getattr(training_args, "beta", 0.001),
         bf16=getattr(training_args, "bf16", True),
         use_vllm=getattr(training_args, "use_vllm", False),
+        vllm_server_base_url=getattr(training_args, "vllm_server_base_url", "http://localhost:9036"),
     )
     
     # Create PEFT config

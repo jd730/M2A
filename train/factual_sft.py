@@ -18,10 +18,10 @@ from liger_kernel.transformers import AutoLigerKernelForCausalLM
 
 @dataclass
 class TrainingConfig:
-    model_name: str = field(default="Qwen/Qwen2.5-32B-Instruct")
+    model_name: str = field(default="Qwen/Qwen2.5-7B-Instruct")
     block_size: int = field(default=32768)
-    wandb_project: Optional[str] = field(default="LGSL")
-    train_file_path: Optional[str] = field(default='dataset/geofact_x_train_sft.jsonl')
+    wandb_project: Optional[str] = field(default="GeoFact-X")
+    train_file_path: Optional[str] = field(default='dataset/geofact_x_train.jsonl')
 
     def __post_init__(self):
         os.environ['WANDB_PROJECT'] = self.wandb_project
