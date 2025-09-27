@@ -39,8 +39,6 @@ max_steps=-1
 gpu_count=$(nvidia-smi -L | wc -l)
 push_to_hub=false
 
-#accelerate launch --config_file deepspeed_zero3.yaml --num_processes $WORLD_SIZE      --num_machines $NNODES --machine_rank $NODE_RANK --rdzv_backend c10d  
-
 output_dir="ckpts/GeoFactSFT-${model_size}B_E${epochs}-${uid}"
 gpu_count=$(nvidia-smi -L | wc -l)
 
@@ -51,7 +49,7 @@ accelerate launch --config_file deepspeed_zero3.yaml --num_processes $gpu_count 
     --per_device_eval_batch_size=${micro_batch_size} \
     --gradient_accumulation_steps=${gradient_accumulation_steps} \
     --num_train_epochs=${epochs} \
-    --train_file_path="data/geofact_x_train_sft.jsonl" \
+    --train_file_path="data/geofact_x_train.jsonl" \
     --model_name=${base_model} \
     --warmup_ratio=0.05 \
     --bf16=True \

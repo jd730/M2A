@@ -32,7 +32,9 @@ push_to_hub=false
 
 output_dir="ckpts/MathSFT_${model_size}B-E${epochs}-${uid}" 
 
-srun accelerate launch \
+train_file_path="simplescaling/s1K-1.1_tokenized"
+
+accelerate launch \
      --config_file deepspeed_zero3.yaml \
      --num_processes $WORLD_SIZE \
      --num_machines $NNODES \
@@ -40,12 +42,12 @@ srun accelerate launch \
      --machine_rank $NODE_RANK --main_process_port $MASTER_PORT \
      --rdzv_backend c10d \
     train/math_sft.py \
-    --block_size=32768 \
+    --block_size=20000 \
     --per_device_train_batch_size=${micro_batch_size} \
     --per_device_eval_batch_size=${micro_batch_size} \
     --gradient_accumulation_steps=${gradient_accumulation_steps} \
     --num_train_epochs=${epochs} \
-    --train_file_path="simplescaling/s1K_tokenized" \
+    --train_file_path=${train_file_path} \
     --model_name=${base_model} \
     --warmup_ratio=0.05 \
     --bf16=True \

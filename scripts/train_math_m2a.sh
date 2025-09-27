@@ -41,7 +41,10 @@ train_file_path="simplescaling/s1K-1.1_tokenized"
 
 accelerate launch \
      --config_file deepspeed_zero3.yaml \
-          --num_processes $gpu_count --num_machines 1 --machine_rank 0 \
+     --num_processes $WORLD_SIZE \
+     --num_machines $NNODES \
+     --main_process_ip $MASTER_ADDR \
+     --machine_rank $NODE_RANK --main_process_port $MASTER_PORT \
      --rdzv_backend c10d \
  train/new_math_m2a.py \
     --block_size=20000 \

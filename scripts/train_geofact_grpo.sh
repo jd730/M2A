@@ -42,7 +42,7 @@ push_to_hub=false
 output_dir="ckpts/GeoFactGRPO_${grpo_sample_ratio}-${model_size}B_E${epochs}B${micro_batch_size}"
 gpu_count=$(nvidia-smi -L | wc -l)
 
-train_file_path="dataset/geofact_x_train_grpo.jsonl" 
+train_file_path="dataset/geofact_x_train.jsonl" 
 
 
 accelerate launch --config_file deepspeed_zero3.yaml --num_processes $gpu_count --num_machines 1 --machine_rank 0 --main_process_port $MASTER_PORT --rdzv_backend c10d  train/geofact_grpo.py \
@@ -67,7 +67,7 @@ accelerate launch --config_file deepspeed_zero3.yaml --num_processes $gpu_count 
     --gradient_checkpointing=True \
     --use-liger-loss=True \
     --use-liger-kernel=True \
-    --num_generations=8 \
+    --num_generations=8 
 
 
 
