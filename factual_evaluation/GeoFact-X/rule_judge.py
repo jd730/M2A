@@ -170,6 +170,7 @@ def summarize(data):
     data['language_match'] = 100 * data['language_match']
     data['answer_correctness'] = 100 * data['answer_correctness']
     data['reasoning_score'] = 10 * data['reasoning_score']
+    data['joint_reasoning'] = 10 * data['joint_reasoning']
     if len(answer) > 0:
         data['llm_answer_correctness'] = 100 * data['llm_answer_correctness']
         data['llm_language_mismatch'] = 100 * data['llm_language_mismatch']
@@ -183,6 +184,7 @@ def summarize(data):
             data['translated_language_match'] = 100 * data['translated_language_match']
             data['translated_answer_correctness'] = 100 * data['translated_answer_correctness']
             data['translated_reasoning_score'] = 10 * data['translated_reasoning_score']
+            data['translated_joint_reasoning'] = 10 * data['translated_joint_reasoning']
        
     # get stats for all, by region, by language_match
     all_mean = data.mean()
