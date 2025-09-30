@@ -136,7 +136,7 @@ def evaluate(data, translate=False, force=False):
         reasoning.append(float(eval['reasoning_score']))
     data[prefix+'reasoning_score'] = reasoning
     # we use joint reasoning score as the final metric.
-    data[prefix+'joint_reasoning'] = data[prefix+'reasoning_score'] * data[prefix+'lang_conf']
+    data[prefix+'joint_reasoning'] = data[prefix+'reasoning_score'] * data[prefix+'language_match']
 
     return data
 
@@ -150,7 +150,7 @@ def summarize(data):
         lang = []
         for eval in data['evaluation'].values:
             reasoning.append(float(eval['reasoning_score']))
-            if 'answer_correctness' in eval:
+            if 'answer_correctness' in eval: # legacy when LLM measures answer correctness and language 'mis'match
                 answer.append(float(eval['answer_correctness']))
                 lang.append(float(eval['language_mismatch']))
         data['reasoning_score'] = reasoning
