@@ -46,7 +46,7 @@ accelerate launch \
      --main_process_ip $MASTER_ADDR \
      --machine_rank $NODE_RANK --main_process_port $MASTER_PORT \
      --rdzv_backend c10d \
- train/new_math_m2a.py \
+ train/math_m2a.py \
     --block_size=20000 \
     --per_device_train_batch_size=${micro_batch_size} \
     --per_device_eval_batch_size=${micro_batch_size} \
